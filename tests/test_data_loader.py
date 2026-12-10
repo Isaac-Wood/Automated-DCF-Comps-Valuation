@@ -1,4 +1,5 @@
 # Automated verification tests for currency scaling and converstions
+#python -m pytest tests\test_data_loader.py -q
 
 import pytest
 from data_loader import load_uk_Financials
