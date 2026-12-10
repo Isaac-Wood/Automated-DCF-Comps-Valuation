@@ -9,7 +9,7 @@ def test_tesco_currency_and_balance_sheet():
 
     #Verify pence-to-pounds scaling
     assert 0.50 < data["price_gbp"] < 50.0
-    assert pytest.approx(data["price_gbp"], rel=1e-4) == data["price_gbp"] * 100
+    assert data["price_gbp"] == pytest.approx(data["price_gbx"] / 100, rel=1e-4)
 
     #Verify CapEx is non-negative
     assert (data["historical"]["CapEx"] >= 0).all()

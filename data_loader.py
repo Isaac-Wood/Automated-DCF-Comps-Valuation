@@ -43,7 +43,7 @@ def load_uk_Financials(ticker_symbol: str) -> dict:
     raw_price = info.get("currentPrice") or info.get("previousClose")
     if not raw_price:
         raise ValueError(f"No share price available for {symbol}")
-    price_gpb = float(raw_price) / 100.0 if quote_ccy == "GBp" else float(raw_price)
+    price_gbp = float(raw_price) / 100.0 if quote_ccy == "GBp" else float(raw_price)
 
     #convert non-GBP
     stmt_ccy = info.get("financialCurrency", "GBP")
@@ -66,18 +66,18 @@ def load_uk_Financials(ticker_symbol: str) -> dict:
     #balance sheet snapshot (Latest fiscal year)
     latest_cash = float(safe_extract(balanceSheet, ["Cash And Cash Equivalents", "Cash Cash Equivalents And Short Term Investments"]).iloc[-1])
     latest_debt = float(safe_extract(balanceSheet, ["Total Debt"]).iloc[-1])
-    minority_int = float(safe_extract(balanceSheet ["minority Intrest"]).iloc[-1])
+    minority_int = float(safe_extract(balanceSheet, ["Minority Interest"]).iloc[-1])
     total_assets = safe_extract(balanceSheet, ["Total Assets"]).values
     total_liab_eq = (
-        safe_extract(balanceSheet, ["Total Liabilites Net Minoirty Intrest"].values)
-        + safe_extract(balanceSheet, ["Stockholders Equity", "Total Equity Gross Minoirty Intrest"]).values
+        safe_extract(balanceSheet, ["Total Liabilities Net Minority Interest"]).values
+        + safe_extract(balanceSheet, ["Total Equity Gross Minority Interest"]).values
     )
 
     diluted_shares = float(safe_extract(income, ["Diluted Average Shares", "Basic Average Shares"]).iloc[-1])
     if diluted_shares <= 0:
         diluted_shares = float(info.get("sharesOutstanding", 0))
 
-    market_cap_gbp = price_gpb * diluted_shares
+    market_cap_gbp = price_gbp * diluted_shares
 
     return{
         "ticker": symbol,
@@ -85,14 +85,14 @@ def load_uk_Financials(ticker_symbol: str) -> dict:
         "sector": info.get("Sector", "Unkown"),
         "stmt_currency_origional": stmt_ccy,
         "fx_to_gbp": fx_rate,
-        "price_gbp": price_gpb,
-        "price_gbx": price_gpb * 100,
+        "price_gbp": price_gbp,
+        "price_gbx": price_gbp * 100,
         "beta": float(info.get("beta") or 1.0),
         "diluted_shares": diluted_shares,
         "market_cap_gbp": market_cap_gbp,
         "cash_gbp": latest_cash,
         "debt_gbp": latest_debt,
         "minority_intrest_gbp": minority_int,
-        "hisorical": hist,
-        "bs_check": {"assets": total_assets, "liab_plus_eq": total_liab_eq}
+        "historical": hist,
+        "balanceSheet_check": {"assets": total_assets, "liab_plus_eq": total_liab_eq}
     }
